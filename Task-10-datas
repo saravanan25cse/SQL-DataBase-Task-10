@@ -1,0 +1,28 @@
+CREATE TABLE sales_person1 (
+    sale_id INTEGER,
+    sale_date DATE,
+    product TEXT,
+    amount NUMERIC
+) PARTITION BY RANGE (sale_date);
+
+CREATE TABLE sales_person1_jan
+PARTITION OF sales_person1
+FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');
+
+CREATE TABLE sales_person1_feb
+PARTITION OF sales_person1
+FOR VALUES FROM ('2026-02-01') TO ('2026-03-01');
+
+CREATE TABLE sales_person1_mar
+PARTITION OF sales_person1
+FOR VALUES FROM ('2026-03-01') TO ('2026-04-01');
+
+INSERT INTO sales_person1
+SELECT
+    n,
+    DATE '2026-01-01' + (n % 90),
+    'Product ' || n,
+    100 + (n % 500)
+FROM generate_series(1, 10000) AS n;
+
+ANALYZE sales_person1;
